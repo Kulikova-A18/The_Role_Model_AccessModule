@@ -1,0 +1,16 @@
+role:
+  code: "data_scientist"
+  name: "Data Scientist"
+  description: "Анализ данных и машинное обучение"
+  category: "specialists_quality"
+  level: 70
+  is_system: false
+  can_be_assigned: true
+  inherit_from: []
+  permissions:
+    - "data.read"
+    - "data.process"
+    - "data.analyze"
+    - "model.train"
+    - "model.evaluate"
+    - "experiment.run"

@@ -1,0 +1,11 @@
+role:
+  code: "admin"
+  name: "Администратор системы"
+  description: "Полный контроль над всеми ресурсами системы"
+  category: "full_control"
+  level: 100
+  is_system: true
+  can_be_assigned: false
+  inherit_from: []
+  permissions:
+    - "*.*"

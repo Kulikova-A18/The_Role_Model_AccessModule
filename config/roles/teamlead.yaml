@@ -1,0 +1,15 @@
+role:
+  code: "teamlead"
+  name: "Руководитель команды"
+  description: "Управление командой разработки"
+  category: "management_strategy"
+  level: 90
+  is_system: false
+  can_be_assigned: true
+  inherit_from: ["developer"]
+  permissions:
+    - "user.manage"
+    - "role.assign"
+    - "project.configure"
+    - "deploy.approve"
+    - "security_attributes.view"

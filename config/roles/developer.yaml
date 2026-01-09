@@ -1,0 +1,20 @@
+role:
+  code: "developer"
+  name: "Разработчик"
+  description: "Разработка и поддержка кода"
+  category: "technical_implementation"
+  level: 70
+  is_system: false
+  can_be_assigned: true
+  inherit_from: []
+  permissions:
+    - "code.read"
+    - "code.write"
+    - "code.review"
+    - "repository.clone"
+    - "repository.push"
+    - "gitlab.developer"
+    - "sonarqube.user"
+    - "deploy.request"
+    - "documentation.read"
+    - "test.run"

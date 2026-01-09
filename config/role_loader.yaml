@@ -1,0 +1,37 @@
+# Role Loader Configuration
+# Этот файл определяет порядок загрузки ролей
+
+loader:
+  version: "1.0"
+  description: "Загрузчик ролей RBAC системы"
+
+  # Порядок загрузки ролей
+  load_order:
+    - "system"    # Сначала системные роли
+    - "custom"    # Затем пользовательские
+
+  # Валидация ролей
+  validation:
+    check_duplicates: true
+    check_permission_format: true
+    check_inheritance_cycles: true
+    check_level_consistency: true
+
+  # Обработка ошибок
+  error_handling:
+    skip_invalid_roles: false
+    log_errors: true
+    notify_on_error: true
+
+  # Кэширование
+  caching:
+    enabled: true
+    ttl_minutes: 60
+    cache_file: "/tmp/rbac_roles_cache.yaml"
+
+  # Мониторинг
+  monitoring:
+    log_role_loads: true
+    track_load_time: true
+    alert_on_slow_load: true
+    slow_load_threshold_ms: 1000
