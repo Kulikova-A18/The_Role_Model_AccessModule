@@ -1,11 +1,87 @@
+# Administrator Role Definition
+# File: admin.yaml
+#
+# This file defines the system administrator role with full control privileges.
+# The admin role represents the highest level of authority in the RBAC system,
+# granting unrestricted access to all system resources and operations.
+
 role:
+  # Unique identifier for the role within the RBAC system
+  # Used for role lookup, assignment, and permission resolution
+  # Format: Lowercase alphanumeric with underscores, must be unique system-wide
+  # Validation: Must match regex pattern ^[a-z][a-z0-9_]*$
+  # Uniqueness: No other role can share this code
   code: "admin"
-  name: "Администратор системы"
-  description: "Полный контроль над всеми ресурсами системы"
+  
+  # Human-readable display name for the role
+  # Used in user interfaces, reports, and audit logs
+  # Format: Title case with spaces, supports Unicode characters
+  # Localization: Can be translated for multi-language interfaces
+  # Length: Typically 2-50 characters for optimal display
+  name: "Системный администратор"
+  
+  # Detailed explanation of the role's purpose, responsibilities, and scope
+  # Used for documentation, user guidance, and compliance reporting
+  # Format: Full sentences with proper grammar
+  # Content: Should clearly explain what privileges the role grants
+  # Security: Should warn about the power this role provides
+  description: "Полный контроль над всеми ресурсами системы. Этот роль предоставляет неограниченный доступ ко всем операциям и данным. Назначайте с осторожностью и только доверенным лицам."
+  
+  # Classification group for organizing related roles
+  # Used for role filtering, reporting, and permission management
+  # Predefined categories: full_control, data_access, user_management, etc.
+  # Custom categories can be defined in system configuration
+  # Multiple roles can share the same category for grouping purposes
   category: "full_control"
+  
+  # Numeric access level defining role hierarchy and privilege escalation
+  # Range: 1-100 where higher numbers indicate greater privileges
+  # Usage: 
+  #   - Level 1-20: Read-only/restricted access
+  #   - Level 21-50: Standard operational access
+  #   - Level 51-80: Management/administrative access
+  #   - Level 81-99: Supervisory/audit access
+  #   - Level 100: Full system control (admin only)
+  # Inheritance: Child roles cannot have higher levels than parent roles
   level: 100
+  
+  # Flag indicating this is a core system role that cannot be modified or deleted
+  # When true:
+  #   - Role definition cannot be modified through admin interfaces
+  #   - Role cannot be deleted from the system
+  #   - Role permissions are protected from modification
+  #   - Role appears in system documentation as immutable
+  # System roles form the foundation of the RBAC hierarchy
   is_system: true
+  
+  # Flag controlling whether this role can be assigned to users
+  # When false:
+  #   - Role cannot be assigned through normal user management interfaces
+  #   - Role assignments require special administrative override
+  #   - Role does not appear in standard role assignment dropdowns
+  #   - Role changes require system-level privileges
+  # Used for protecting powerful roles from accidental assignment
   can_be_assigned: false
+  
+  # List of parent roles that this role inherits permissions from
+  # Format: Array of role code strings
+  # Inheritance: All permissions from parent roles are automatically granted
+  # Hierarchy: Supports multiple inheritance (role can have multiple parents)
+  # Circular dependencies: System validates to prevent inheritance loops
+  # Admin role intentionally has empty inheritance to avoid permission conflicts
   inherit_from: []
+  
+  # List of permission strings granted directly to this role
+  # Format: Array of strings following "resource.action" or wildcard patterns
+  # Wildcards:
+  #   - "*.*": Full system access (all resources, all actions)
+  #   - "resource.*": All actions for specific resource
+  #   - "*.action": Specific action for all resources
+  # Admin role uses "*.*" to grant complete system control
+  # Direct permissions are combined with inherited permissions
   permissions:
+    # Full wildcard permission granting complete system access
+    # Expands to include every resource-action combination in the system
+    # Equivalent to having every individual permission explicitly listed
+    # Security implication: Grants unlimited power - use with extreme caution
     - "*.*"

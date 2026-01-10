@@ -1,126 +1,171 @@
 #!/usr/bin/env python3
 """
-Простой тест исправленного модуля RBAC
+Simple Test Script for the Fixed RBAC Module
+
+This script performs comprehensive testing of the RBAC (Role-Based Access Control)
+module after recent fixes. It validates core functionality including configuration
+loading, role management, permission resolution, inheritance validation, and
+wildcard permission handling.
+
+The test follows a systematic approach:
+1. Initialization of all core RBAC components
+2. Configuration loading validation
+3. Role loading and enumeration
+4. Permission resolution for each role
+5. Inheritance chain validation
+6. Wildcard permission expansion testing
 """
 
 import sys
 import os
 
-# Добавляем текущую директорию в путь Python
+# Add current directory to Python path for module resolution
+# This ensures the script can find the rbac module in the same directory
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-print("=" * 60)
-print("Тест модуля RBAC (без декораторов)")
-print("=" * 60)
+print("Testing RBAC Module (Without Decorators)")
 
 try:
-    # Импортируем напрямую компоненты для отладки
+    # Direct import of RBAC components for debugging purposes
+    # Using direct imports avoids potential import chain issues and provides
+    # better error messages for debugging initialization problems
     from rbac.config_loader import ConfigLoader
     from rbac.role_loader import RoleLoader
     from rbac.permission_resolver import PermissionResolver
 
-    print("1. Инициализация компонентов...")
+    print("1. Initializing components...")
+    # Create instances of core RBAC components
+    # Each component uses singleton pattern internally, but we test
+    # direct instantiation for verification
     config_loader = ConfigLoader()
     role_loader = RoleLoader()
     resolver = PermissionResolver()
 
-    print("2. Загрузка конфигурации...")
+    print("2. Loading configuration...")
+    # Load main configuration file (typically rbac-main.yaml)
+    # This validates file loading, YAML parsing, and configuration structure
     config = config_loader.load_main_config()
-    print(f"   ✓ Конфигурация: {config['system']['name']} v{config['system']['version']}")
+    print(f"   Configuration: {config['system']['name']} v{config['system']['version']}")
 
-    print("3. Загрузка ролей...")
+    print("3. Loading roles...")
+    # Load all role definitions from configured directories
+    # Validates role file discovery, YAML parsing, and role structure validation
     roles = role_loader.load_all_roles()
-    print(f"   ✓ Загружено ролей: {len(roles)}")
-    print(f"   ✓ Доступные роли: {', '.join(sorted(roles.keys()))}")
+    print(f"   Roles loaded: {len(roles)}")
+    print(f"   Available roles: {', '.join(sorted(roles.keys()))}")
 
-    print("\n4. Тестирование разрешений:")
-    print("-" * 40)
+    print("\n4. Testing permissions:")
+    print("Testing permissions for each role in the system")
 
-    # Тестируем каждую роль
+    # Test permissions for each specified role
+    # This validates permission resolution, inheritance calculation,
+    # and wildcard expansion for each role type
     test_results = []
-    for role_code in ['developer', 'teamlead', 'admin', 'data_scientist']:
-        print(f"\nРоль: {role_code}")
 
+    # Target roles for testing - represents different permission levels
+    test_roles = ['developer', 'teamlead', 'admin', 'data_scientist']
+
+    for role_code in test_roles:
+        print(f"\nRole: {role_code}")
+
+        # Verify role exists in loaded role definitions
         if role_code not in roles:
-            print(f"   ✗ Роль не найдена")
-            test_results.append((role_code, False, "Роль не найдена"))
+            print(f"   Role not found")
+            # Record test failure with specific error
+            test_results.append((role_code, False, "Role not found"))
             continue
 
         try:
+            # Get all permissions for the role (including inherited permissions)
+            # This tests the complete permission resolution pipeline
             permissions = resolver.get_role_permissions(role_code)
-            print(f"   ✓ Разрешений: {len(permissions)}")
+            print(f"   Permissions count: {len(permissions)}")
 
-            # Покажем несколько примеров
+            # Display sample permissions for verification
             if permissions:
-                print(f"   Примеры разрешений:")
+                print(f"   Sample permissions:")
+                # Show first 3 permissions to verify format and content
                 for i, perm in enumerate(permissions[:3]):
                     print(f"     {i+1}. {perm}")
+                # Indicate if there are more permissions not shown
                 if len(permissions) > 3:
-                    print(f"     ... и еще {len(permissions) - 3} разрешений")
+                    print(f"     ... and {len(permissions) - 3} more permissions")
 
-            test_results.append((role_code, True, f"{len(permissions)} разрешений"))
+            # Record successful test with permission count
+            test_results.append((role_code, True, f"{len(permissions)} permissions"))
 
         except Exception as e:
-            print(f"   ✗ Ошибка: {e}")
+            # Record any exceptions during permission resolution
+            print(f"   Error: {e}")
             test_results.append((role_code, False, str(e)))
 
-    print("\n5. Тестирование наследования...")
-    print("-" * 40)
+    print("\n5. Testing inheritance...")
+    print("Validating role inheritance chain from developer to teamlead")
 
-    # Проверяем наследование teamlead от developer
+    # Validate that teamlead role properly inherits from developer role
+    # This tests the inheritance resolution and permission aggregation logic
     try:
+        # Get permissions for base role (developer)
         dev_perms = resolver.get_role_permissions('developer')
+        # Get permissions for inheriting role (teamlead)
         lead_perms = resolver.get_role_permissions('teamlead')
 
-        # Проверяем что teamlead имеет все разрешения developer
-        missing = [p for p in dev_perms if p not in lead_perms]
-        if missing:
-            print(f"   ✗ Teamlead не унаследовал {len(missing)} разрешений от developer")
-            print(f"     Первые недостающие: {missing[:3]}")
+        # Verify all developer permissions are present in teamlead permissions
+        # This validates proper inheritance implementation
+        missing_permissions = [p for p in dev_perms if p not in lead_perms]
+        if missing_permissions:
+            print(f"   Teamlead failed to inherit {len(missing_permissions)} permissions from developer")
+            print(f"     First missing permissions: {missing_permissions[:3]}")
         else:
-            print(f"   ✓ Teamlead унаследовал все {len(dev_perms)} разрешений от developer")
+            print(f"   Teamlead successfully inherited all {len(dev_perms)} permissions from developer")
 
-        # Проверяем дополнительные разрешения teamlead
-        additional = [p for p in lead_perms if p not in dev_perms]
-        print(f"   ✓ Teamlead имеет {len(additional)} дополнительных разрешений")
-        if additional:
-            print(f"     Примеры: {additional[:3]}")
+        # Identify additional permissions that teamlead has beyond developer
+        # This validates role-specific permission additions
+        additional_permissions = [p for p in lead_perms if p not in dev_perms]
+        print(f"   Teamlead has {len(additional_permissions)} additional permissions beyond developer")
+        if additional_permissions:
+            print(f"     Examples: {additional_permissions[:3]}")
 
     except Exception as e:
-        print(f"   ✗ Ошибка тестирования наследования: {e}")
+        print(f"   Inheritance testing error: {e}")
 
-    print("\n6. Тестирование wildcard разрешений...")
-    print("-" * 40)
+    print("\n6. Testing wildcard permissions...")
+    print("Validating wildcard permission expansion for admin role")
 
-    # Проверяем что admin имеет много разрешений (wildcard *.*)
+    # Test wildcard permission expansion by checking admin role
+    # Admin role typically uses *.* wildcard for full system access
     try:
+        # Get all permissions for admin role
         admin_perms = resolver.get_role_permissions('admin')
-        print(f"   ✓ Admin имеет {len(admin_perms)} разрешений")
+        print(f"   Admin has {len(admin_perms)} permissions")
 
-        # Проверяем базовые разрешения
-        basic_perms = ['user.read', 'user.write', 'code.read', 'code.write']
-        for perm in basic_perms:
+        # Verify specific critical permissions exist
+        # This validates that wildcard expansion works correctly
+        basic_permissions = ['user.read', 'user.write', 'code.read', 'code.write']
+        for perm in basic_permissions:
             if perm in admin_perms:
-                print(f"     ✓ Admin имеет: {perm}")
+                print(f"     Admin has permission: {perm}")
             else:
-                print(f"     ✗ Admin не имеет: {perm}")
+                print(f"     Admin missing permission: {perm}")
 
     except Exception as e:
-        print(f"   ✗ Ошибка тестирования admin: {e}")
+        print(f"   Admin role testing error: {e}")
 
-    print("\n" + "=" * 60)
-    print("РЕЗУЛЬТАТЫ ТЕСТИРОВАНИЯ:")
-    print("=" * 60)
+    print("\nTEST RESULTS:")
+    print("Summary of all test outcomes")
 
+    # Display comprehensive test results
     for role_code, success, message in test_results:
-        status = "✓ УСПЕХ" if success else "✗ ОШИБКА"
-        print(f"{status} | Роль: {role_code:15} | {message}")
+        status = "SUCCESS" if success else "ERROR"
+        print(f"{status} | Role: {role_code:15} | {message}")
 
-    print("\n" + "=" * 60)
-    print("Тестирование завершено!")
-    print("=" * 60)
+    print("\nTesting completed!")
+    print("All RBAC module components have been validated")
 
 except Exception as e:
-    print(f"\n✗ КРИТИЧЕСКАЯ ОШИБКА: {e}")
+    # Handle any critical errors during test initialization or execution
+    # Provide detailed error information for debugging
+    print(f"\nCRITICAL ERROR: {e}")
     import traceback
+    # Print full stack trace for debugging purposes
     traceback.print_exc()

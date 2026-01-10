@@ -1,51 +1,143 @@
+# RBAC Main Configuration
+# rbac-main.yaml
+#
+# Primary configuration file for RBAC (Role-Based Access Control) System
+# This file defines system-wide settings, permission structures, and
+# resource-action mappings that form the foundation of the authorization system.
+
 system:
+  # Human-readable system identifier used in logs, UI, and reports
+  # Format: String without special characters, typically title case
+  # Example: "Production RBAC System", "Development Access Control"
   name: "RBAC Access Control System"
+  
+  # Semantic version of the RBAC system configuration
+  # Follows MAJOR.MINOR.PATCH semantic versioning:
+  # - MAJOR: Breaking changes to configuration structure
+  # - MINOR: New features, backward compatible
+  # - PATCH: Bug fixes, backward compatible
+  # Used for migration scripts and compatibility checking
   version: "2.1.0"
+  
+  # Debug mode enables additional logging, validation, and development features
+  # When true:
+  #   - Detailed permission resolution logs
+  #   - Extended validation warnings
+  #   - Development-only API endpoints
+  # When false:
+  #   - Production-optimized performance
+  #   - Minimal logging
+  #   - Security-hardened settings
   debug_mode: false
+  
+  # Directory path containing system-defined role configuration files
+  # Path is relative to the configuration file directory
+  # Contains core, immutable roles that define the fundamental permission structure
+  # Expected file format: YAML files with .yaml extension
+  # File naming convention: <role_name>.yaml (e.g., admin.yaml, developer.yaml)
   roles_directory: "./roles"
+  
+  # Directory path containing user-defined custom role configuration files
+  # Path is relative to the configuration file directory
+  # Contains extensible, modifiable roles that override or extend system roles
+  # Custom roles are loaded after system roles (last wins for conflicts)
+  # Allows runtime role modifications without changing core system files
   custom_roles_directory: "./custom_roles"
 
 permissions:
+  # Basic Actions Configuration
+  # Defines the fundamental operations that can be performed on resources
+  # These actions are combined with resources to create complete permission strings
+  # Format: Lowercase strings without spaces, using verbs that describe operations
   basic:
-    - "read"
-    - "write"
-    - "create"
-    - "delete"
-    - "execute"
-    - "manage"
-    - "view"
-    - "assign"
-    - "configure"
-    - "approve"
-    - "request"
-    - "clone"
-    - "push"
-    - "review"
-    - "scan"
-    - "analyze"
-    - "train"
-    - "evaluate"
-    - "process"
-  
-  resources:
-    - "user"
-    - "role"
-    - "project"
-    - "code"
-    - "data"
-    - "model"
-    - "deploy"
-    - "documentation"
-    - "test"
-    - "security"
-    - "repository"
-    - "gitlab"
-    - "sonarqube"
-    - "infrastructure"
-    - "architecture"
-    - "quality"
-    - "vulnerability"
-    - "policy"
-    - "experiment"
+    # Data Operations
+    - "read"        # View/retrieve data or content
+    - "write"       # Modify existing data or content
+    - "create"      # Generate new data or resources
+    - "delete"      # Remove data or resources
     
+    # Execution Operations
+    - "execute"     # Run programs, scripts, or processes
+    
+    # Administrative Operations
+    - "manage"      # Full control including configuration and delegation
+    - "view"        # Read-only access (often synonymous with read)
+    - "assign"      # Grant permissions or roles to users
+    - "configure"   # Modify system or application settings
+    - "approve"     # Authorize requests or changes
+    
+    # Workflow Operations
+    - "request"     # Submit requests for access or changes
+    
+    # Development Operations
+    - "clone"       # Copy repositories or code bases
+    - "push"        # Upload changes to repositories
+    - "review"      # Evaluate code or content changes
+    
+    # Security Operations
+    - "scan"        # Perform security or quality scans
+    
+    # Analysis Operations
+    - "analyze"     # Process and examine data
+    - "train"       # Train machine learning models
+    - "evaluate"    # Assess model performance or results
+    
+    # General Operations
+    - "process"     # Handle or transform data
+
+  # Resource Categories Configuration
+  # Defines the types of entities or data that actions can be performed upon
+  # These represent the objects in the system that require access control
+  # Format: Lowercase singular nouns without spaces
+  resources:
+    # User Management
+    - "user"           # System users and their profiles
+    
+    # Role Management
+    - "role"           # RBAC roles and their definitions
+    
+    # Project Management
+    - "project"        # Development projects or initiatives
+    
+    # Development Resources
+    - "code"           # Source code and scripts
+    - "repository"     # Code repositories (Git, SVN, etc.)
+    
+    # Data Resources
+    - "data"           # Datasets, files, and structured data
+    - "documentation"  # Technical documentation and guides
+    
+    # AI/ML Resources
+    - "model"          # Machine learning models
+    - "experiment"     # ML experiments and runs
+    
+    # Deployment Resources
+    - "deploy"         # Deployment configurations and processes
+    - "infrastructure" # Cloud resources and infrastructure
+    
+    # Quality Resources
+    - "test"           # Test cases and results
+    - "quality"        # Quality metrics and reports
+    
+    # Security Resources
+    - "security"       # Security configurations and policies
+    - "vulnerability"  # Security vulnerabilities and findings
+    - "policy"         # Access policies and rules
+    
+    # External Integrations
+    - "gitlab"         # GitLab integration and projects
+    - "sonarqube"      # SonarQube integration and analysis
+    
+    # Architecture Resources
+    - "architecture"   # System architecture documents and designs
+
+  # Permission String Format Template
+  # Defines how resource and action components are combined into permission strings
+  # Template uses Mustache-style syntax with {{variable}} placeholders
+  # Default format combines resource and action with a dot separator
+  # Alternative formats could include:
+  #   - "{{resource}}:{{action}}" (colon separator)
+  #   - "{{action}}.{{resource}}" (action first)
+  #   - "{{resource}}_{{action}}" (underscore separator)
+  # The template must include both {{resource}} and {{action}} placeholders
   permission_format: "{{resource}}.{{action}}"

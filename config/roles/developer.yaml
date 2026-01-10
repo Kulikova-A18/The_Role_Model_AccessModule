@@ -1,20 +1,118 @@
+# Developer Role Definition
+# File: developer.yaml
+#
+# This file defines the standard developer role with permissions focused on
+# software development activities. This role provides access to code repositories,
+# development tools, and related resources while maintaining appropriate security
+# boundaries for production systems.
+
 role:
+  # Unique identifier for the developer role
+  # Used programmatically throughout the RBAC system for role identification
+  # Format: Lowercase, descriptive, and follows naming conventions
+  # Example variations: senior_developer, junior_developer, frontend_developer
+  # Should be distinct from other technical roles like devops, qa, or architect
   code: "developer"
+  
+  # Display name shown to users in interfaces and reports
+  # Should be clear and recognizable for end-users and administrators
+  # Typically matches common job titles within the organization
+  # Can be localized for international deployments
   name: "Разработчик"
-  description: "Разработка и поддержка кода"
+  
+  # Comprehensive description of the role's responsibilities and scope
+  # Helps users understand what access and capabilities this role provides
+  # Should clearly define boundaries and expectations for role holders
+  # Used for compliance documentation and access request justifications
+  description: "Разработка и поддержка кода. Включает доступ к репозиториям, системам CI/CD, инструментам анализа кода и тестирования. Не включает доступ к продакшен-данным или администрированию систем."
+  
+  # Functional grouping for role organization and management
+  # technical_implementation indicates hands-on technical work roles
+  # Other categories might include: management, operations, security, analytics
+  # Used for filtering roles in administrative interfaces and reports
   category: "technical_implementation"
+  
+  # Privilege level on a scale of 1-100
+  # Level 70 indicates significant technical privileges but below administrative levels
+  # Comparison with other roles:
+  #   - Junior developer: 50-60
+  #   - Developer: 70
+  #   - Senior developer: 75-80
+  #   - Tech lead: 85
+  #   - Architect: 90
+  #   - Admin: 100
+  # Used for access escalation controls and hierarchy validation
   level: 70
+  
+  # Indicates this is a customizable role rather than a core system role
+  # When false:
+  #   - Role can be modified through administrative interfaces
+  #   - Role permissions can be adjusted for organizational needs
+  #   - Role can be disabled or archived if no longer needed
+  #   - Custom variations can be created (e.g., python_developer, java_developer)
+  # Allows flexibility in role management without affecting system stability
   is_system: false
+  
+  # Enables this role to be assigned to users through normal processes
+  # When true:
+  #   - Appears in role assignment dropdowns
+  #   - Can be requested through access request workflows
+  #   - Can be automatically provisioned based on team membership
+  #   - Audit logs track assignment and removal
+  # Most operational roles should have this set to true
   can_be_assigned: true
+  
+  # Parent roles from which this role inherits permissions
+  # Empty array means this is a base role with no inherited permissions
+  # Could potentially inherit from a "base_developer" role if common permissions
+  # are shared across different developer specializations
+  # Inheritance strategy allows for permission reuse and consistency
   inherit_from: []
+  
+  # Specific permissions granted to developers
+  # Each permission follows the "resource.action" format
+  # Permissions are carefully scoped to development activities only
+  # No production data access or administrative privileges included
   permissions:
+    # Code Repository Access
+    # Grants ability to view source code in repositories
     - "code.read"
+    # Allows modification of existing code (commits, merges, edits)
     - "code.write"
+    # Permits code review activities (approve, comment, request changes)
     - "code.review"
+    
+    # Version Control Operations
+    # Allows cloning repositories to local development environments
     - "repository.clone"
+    # Permits pushing code changes to remote repositories
     - "repository.push"
+    
+    # Development Platform Access
+    # Grants developer-level access to GitLab (merge requests, issues, CI/CD viewing)
+    # Does not include administrative capabilities like project creation or user management
     - "gitlab.developer"
+    
+    # Code Quality Tools
+    # Provides user access to SonarQube for viewing code quality metrics
+    # Includes viewing technical debt, code smells, security vulnerabilities
+    # Does not include administrative access to quality gates or rules
     - "sonarqube.user"
+    
+    # Deployment Processes
+    # Allows requesting deployments through approval workflows
+    # Does not grant direct deployment rights - requires separate approval
+    # Typically used with CI/CD pipelines and change management systems
     - "deploy.request"
+    
+    # Documentation Access
+    # Grants read-only access to technical documentation
+    # Includes API docs, architecture diagrams, runbooks, and guidelines
+    # Does not include permission to modify documentation
     - "documentation.read"
+    
+    # Testing Capabilities
+    # Permits execution of automated tests in development environments
+    # Includes unit tests, integration tests, and automated UI tests
+    # Does not include access to production testing or performance testing tools
     - "test.run"

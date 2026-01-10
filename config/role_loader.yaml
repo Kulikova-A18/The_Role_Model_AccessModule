@@ -1,37 +1,104 @@
-# Role Loader Configuration
-# Этот файл определяет порядок загрузки ролей
+# Role Loader Configuration File
+# rbac-loader-config.yaml
+#
+# This configuration file defines the behavior and parameters for the
+# RBAC Role Loader component. It controls role loading order, validation
+# settings, error handling strategies, caching behavior, and monitoring
+# capabilities.
 
 loader:
+  # Configuration version for compatibility checking
+  # Major version changes indicate breaking changes in configuration format
   version: "1.0"
-  description: "Загрузчик ролей RBAC системы"
 
-  # Порядок загрузки ролей
+  # Human-readable description of this configuration
+  # Used for documentation and logging purposes
+  description: "Role loader for RBAC system"
+
+  # Load Order Configuration
+  # Defines the sequence in which role directories are processed
   load_order:
-    - "system"    # Сначала системные роли
-    - "custom"    # Затем пользовательские
+    # System roles are loaded first - these are core, immutable roles
+    # that define the fundamental permission structure of the system
+    # Path: Typically './roles/' directory
+    - "system"
 
-  # Валидация ролей
+    # Custom roles are loaded after system roles - these are user-defined
+    # roles that can override or extend system role definitions
+    # Path: Typically './custom_roles/' directory
+    - "custom"
+
+  # Validation Settings
+  # Controls the level of validation performed on loaded roles
   validation:
+    # Check for duplicate role codes across all loaded role files
+    # When true, warns if the same role code appears in multiple files
+    # (last file loaded wins in case of duplicates)
     check_duplicates: true
+
+    # Validate the format of permission strings in role definitions
+    # Ensures permissions follow 'resource.action' or wildcard format
+    # Prevents malformed permissions from entering the system
     check_permission_format: true
+
+    # Detect circular dependencies in role inheritance chains
+    # Critical validation that prevents infinite recursion in permission
+    # resolution and ensures system stability
     check_inheritance_cycles: true
+
+    # Validate that child roles don't have higher access levels than parent roles
+    # Maintains hierarchical integrity: child level <= parent level
     check_level_consistency: true
 
-  # Обработка ошибок
+  # Error Handling Configuration
+  # Defines how the loader responds to various error conditions
   error_handling:
+    # When true, skip roles that fail validation and continue loading others
+    # When false, stop loading and raise exception on first validation failure
+    # Recommended: false in development, true in production for availability
     skip_invalid_roles: false
+
+    # Enable logging of errors and warnings during role loading
+    # Logs include file paths, role codes, and specific error details
     log_errors: true
+
+    # Send notifications (email, Slack, etc.) when critical errors occur
+    # Requires additional notification system configuration elsewhere
     notify_on_error: true
 
-  # Кэширование
+  # Caching Configuration
+  # Controls caching behavior for improved performance
   caching:
+    # Enable/disable caching of loaded role data
+    # When enabled, role data is cached to avoid repeated file I/O
+    # Disable during development when frequently modifying role files
     enabled: true
+
+    # Time-To-Live for cached role data in minutes
+    # After this time, cache is invalidated and roles are reloaded
+    # Balance between performance and freshness of role definitions
     ttl_minutes: 60
+
+    # Filesystem location for persistent cache storage
+    # When specified, cache persists across application restarts
+    # Use /dev/null or empty string for in-memory only caching
     cache_file: "/tmp/rbac_roles_cache.yaml"
 
-  # Мониторинг
+  # Monitoring and Observability Configuration
+  # Controls logging and performance tracking for the role loader
   monitoring:
+    # Log each role as it's loaded (useful for debugging and audit trails)
+    # Includes role code, source file, and basic statistics
     log_role_loads: true
+
+    # Track and log the time taken to load all roles
+    # Useful for performance monitoring and optimization
     track_load_time: true
+
+    # Enable alerts when role loading exceeds threshold
+    # Requires alerting system integration (configured separately)
     alert_on_slow_load: true
+
+    # Threshold in milliseconds for considering a load operation "slow"
+    # Alerts are triggered when loading exceeds this duration
     slow_load_threshold_ms: 1000

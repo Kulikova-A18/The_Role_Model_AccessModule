@@ -1,16 +1,119 @@
+# Data Scientist Role Definition
+# File: data_scientist.yaml
+#
+# This file defines the data scientist role focused on data analysis, machine learning,
+# and experimental research activities. This role provides access to data resources,
+# analytical tools, and modeling capabilities while maintaining appropriate data
+# governance and security boundaries.
+
 role:
+  # Unique identifier for the data scientist role
+  # Uses snake_case convention for consistency with other role codes
+  # Descriptive of the specialized analytical function
+  # Should be distinct from related roles: data_analyst, ml_engineer, data_engineer
+  # Used in permission systems, access controls, and organizational reporting
   code: "data_scientist"
+
+  # International display name using English terminology
+  # Reflects the professional title commonly used in technical organizations
+  # Alternative localizations could include: "Специалист по данным", "Data Scientist"
+  # Should match HR systems and organizational charts for consistency
   name: "Data Scientist"
-  description: "Анализ данных и машинное обучение"
+
+  # Concise description of primary responsibilities and focus areas
+  # Clearly defines the scope of data science activities vs other data roles
+  # Helps data scientists understand their access boundaries and responsibilities
+  # Used in access request justifications and compliance documentation
+  description: "Анализ данных и машинное обучение. Включает доступ к данным для анализа, выполнение экспериментов, обучение моделей и оценку результатов. Не включает доступ к продакшен-системам или администрированию данных."
+
+  # Category grouping for specialized analytical and quality-focused roles
+  # "specialists_quality" indicates specialized expertise with quality focus
+  # Other specialist categories might include: data_specialists, research_specialists,
+  # quality_assurance, analytics_experts
+  # Used for role filtering in administrative interfaces and talent management
   category: "specialists_quality"
+
+  # Privilege level equivalent to developer role, indicating similar organizational
+  # standing but different functional focus
+  # Level 70 provides substantial technical access while maintaining boundaries:
+  #   - Data Analyst: 60 (reporting and descriptive analytics)
+  #   - Data Scientist: 70 (predictive modeling and advanced analytics)
+  #   - ML Engineer: 75 (production model deployment and infrastructure)
+  #   - Data Science Lead: 85 (team leadership and strategy)
+  # Balances need for data access with data protection requirements
   level: 70
+
+  # Customizable role that can adapt to evolving data science practices
+  # Permissions can be refined based on specific tools, data types, and
+  # organizational data science maturity
+  # Allows creation of specialized variants: nlp_scientist, cv_scientist, etc.
   is_system: false
+
+  # Role can be assigned through standard data science hiring and promotion processes
+  # Typically requires data science skills assessment and appropriate approvals
+  # May have additional requirements: statistical training, domain expertise,
+  # or specific tool certifications
   can_be_assigned: true
+
+  # Base role with no inheritance, defining core data science permissions independently
+  # Could potentially inherit from a "data_analyst" role if basic data access
+  # permissions are shared across analytical roles
+  # Independence allows clear definition of data science-specific capabilities
   inherit_from: []
+
+  # Specialized permissions focused on data analysis and machine learning workflows
+  # Each permission supports specific stages of the data science lifecycle
+  # Permissions are granular to maintain principle of least privilege
+  # No access to production systems, user data, or administrative functions
   permissions:
+    # Data Access and Exploration
+    # Grants read-only access to datasets for analysis
+    # Typically includes: raw data, cleaned datasets, feature stores
+    # Does not include: personally identifiable information (PII) without
+    # additional authorization, production databases, or sensitive financial data
+    # Scope often limited to approved data sources and sandbox environments
     - "data.read"
+
+    # Data Processing and Transformation
+    # Permits data cleaning, transformation, and feature engineering operations
+    # Includes: data wrangling, normalization, aggregation, feature creation
+    # Typically performed in analytical environments (Jupyter, Databricks, etc.)
+    # Does not include: modifying source production data, data deletion,
+    # or schema changes to production databases
     - "data.process"
+
+    # Statistical and Analytical Operations
+    # Grants ability to perform statistical analysis and data exploration
+    # Includes: descriptive statistics, hypothesis testing, correlation analysis,
+    # exploratory data analysis (EDA), data visualization
+    # Supports both batch and interactive analytical workflows
+    # Often requires access to analytical tools and visualization libraries
     - "data.analyze"
+
+    # Model Development and Training
+    # Permits training machine learning models on available datasets
+    # Includes: algorithm selection, hyperparameter tuning, cross-validation,
+    # model training, ensemble methods
+    # Typically performed in ML platforms (MLflow, SageMaker, Vertex AI) or
+    # computational notebooks
+    # Does not include: production model deployment or serving infrastructure
+    # Model artifacts are typically saved to model registries for later evaluation
     - "model.train"
+
+    # Model Performance Assessment
+    # Grants ability to evaluate trained model performance and quality
+    # Includes: metric calculation, confusion matrices, ROC curves,
+    # performance benchmarking, error analysis
+    # Supports model selection and validation against test datasets
+    # Evaluation results feed into model approval and deployment decisions
     - "model.evaluate"
+
+    # Experimental Research Execution
+    # Permits running controlled experiments and research studies
+    # Includes: A/B testing setup, experimental design, result collection,
+    # statistical significance testing, experiment documentation
+    # Typically managed through experiment tracking systems
+    # Supports both offline experiments (historical data) and online experiments
+    # (live systems with appropriate controls)
+    # Requires adherence to experimental protocols and ethics guidelines
     - "experiment.run"

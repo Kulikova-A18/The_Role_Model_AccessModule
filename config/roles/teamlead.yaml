@@ -1,15 +1,113 @@
+# Team Lead Role Definition
+# File: teamlead.yaml
+#
+# This file defines the team lead role with combined technical and management
+# responsibilities. This role inherits developer capabilities while adding
+# team management, project oversight, and approval authority permissions.
+
 role:
+  # Unique identifier for the team lead role
+  # Represents a leadership position within technical teams
+  # Should be distinct from pure management roles (e.g., "manager") and
+  # technical individual contributor roles (e.g., "senior_developer")
+  # Used in organizational hierarchy and reporting structures
   code: "teamlead"
+
+  # Human-readable title for the role
+  # Clear indication of leadership responsibilities within technical teams
+  # Alternative names could include: "tech_lead", "development_lead", "squad_lead"
+  # Should reflect organizational naming conventions for leadership positions
   name: "Руководитель команды"
-  description: "Управление командой разработки"
+
+  # Detailed description of leadership responsibilities and authorities
+  # Should clearly differentiate from individual contributor developer role
+  # Includes both people management and technical leadership aspects
+  # Helps team leads understand their scope and responsibilities
+  description: "Управление командой разработки. Включает все права разработчика плюс управление командой, настройку проектов, утверждение развертываний и просмотр атрибутов безопасности. Ответственность за успех команды и качество доставки."
+
+  # Classification indicating leadership and strategic responsibilities
+  # "management_strategy" differentiates from hands-on "technical_implementation"
+  # Other leadership categories might include: "project_management",
+  # "technical_leadership", "people_management"
+  # Used for role grouping and permission management in admin interfaces
   category: "management_strategy"
+
+  # Privilege level significantly higher than developer but below system admin
+  # Level 90 provides substantial authority while maintaining some restrictions
+  # Hierarchy positioning:
+  #   Developer: 70 (individual contributor)
+  #   Senior Developer: 75-80 (technical expert)
+  #   Team Lead: 90 (team leadership)
+  #   Department Head: 95 (multi-team management)
+  #   System Admin: 100 (full control)
+  # Balances authority with accountability and oversight
   level: 90
+
+  # Customizable role that can be adapted to organizational needs
+  # Team lead responsibilities may vary between organizations and teams
+  # Permissions can be adjusted based on team size, project complexity,
+  # and organizational structure
+  # Allows creation of specialized team lead variants if needed
   is_system: false
+
+  # Role can be assigned through standard organizational processes
+  # Typically assigned based on promotion, organizational changes, or
+  # project leadership assignments
+  # Assignment should follow organizational approval workflows for
+  # leadership positions
   can_be_assigned: true
+
+  # Inherits all permissions from the developer role
+  # This inheritance ensures team leads maintain technical capabilities
+  # while adding management responsibilities
+  # Benefits of inheritance:
+  #   - Consistency: Team leads understand developer perspective
+  #   - Continuity: Can perform technical work when needed
+  #   - Credibility: Maintains technical competence within team
+  #   - Efficiency: Avoids duplicate permission definitions
   inherit_from: ["developer"]
+
+  # Additional management and leadership permissions beyond developer role
+  # These permissions enable team leadership responsibilities while
+  # maintaining appropriate boundaries and separation of duties
   permissions:
+    # Team Member Management
+    # Grants ability to manage user accounts within the team
+    # Typically includes: adding/removing team members, updating profiles,
+    # managing team-specific settings and preferences
+    # Does not include cross-team or organization-wide user management
+    # Scope limited to direct reports or team membership
     - "user.manage"
+
+    # Role Assignment Authority
+    # Permits assigning appropriate roles to team members
+    # Typically limited to developer and similar technical roles
+    # Does not include assigning higher-privilege roles (admin, teamlead)
+    # Often requires additional approvals for sensitive role assignments
+    # Supports delegation of appropriate permissions within the team
     - "role.assign"
+
+    # Project Configuration Control
+    # Allows configuration of project settings and parameters
+    # Includes: project creation, milestone planning, resource allocation,
+    # tool integration setup, workflow configuration
+    # Enables team leads to structure projects according to team needs
+    # and organizational standards
     - "project.configure"
+
+    # Deployment Approval Authority
+    # Grants authority to approve deployment requests from team members
+    # Critical for change control and release management
+    # Typically part of a formal change approval process
+    # May require additional approvals for high-risk or production deployments
+    # Includes reviewing deployment plans, risk assessments, and rollback strategies
     - "deploy.approve"
+
+    # Security Attribute Visibility
+    # Provides read-only access to security-related information
+    # Includes: vulnerability reports, security compliance status,
+    # access control reviews, security incident summaries
+    # Enables team leads to maintain security awareness without
+    # granting full security administration capabilities
+    # Supports security-informed decision making and risk management
     - "security_attributes.view"
